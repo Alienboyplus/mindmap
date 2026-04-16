@@ -115,8 +115,10 @@ function findNodeInTree(targetId) {
   function find(node) {
     if (!node) return null
     if (node.id === targetId) return node
-    if (node.children) {
-      for (const child of node.children) {
+    // 同时检查 children 和 _children（折叠时数据在 _children 中）
+    const children = node.children || node._children
+    if (children) {
+      for (const child of children) {
         const found = find(child)
         if (found) return found
       }

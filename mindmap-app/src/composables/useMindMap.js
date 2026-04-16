@@ -99,8 +99,10 @@ export function useMindMap() {
     if (!node) return null
     if (node.id === targetId) return node
 
-    if (node.children) {
-      for (const child of node.children) {
+    // 同时检查 children 和 _children（折叠时数据在 _children 中）
+    const children = node.children || node._children
+    if (children) {
+      for (const child of children) {
         const found = findNodeInTree(child, targetId)
         if (found) return found
       }
@@ -178,9 +180,13 @@ export function useMindMap() {
    * 查找父节点
    */
   function findParentNode(node, targetId) {
-    if (!node || !node.children) return null
+    if (!node) return null
 
-    for (const child of node.children) {
+    // 同时检查 children 和 _children（折叠时数据在 _children 中）
+    const children = node.children || node._children
+    if (!children) return null
+
+    for (const child of children) {
       if (child.id === targetId) return node
       const found = findParentNode(child, targetId)
       if (found) return found
