@@ -22,8 +22,11 @@ export function transformTreeLayout(rootData, options = {}) {
     return { nodes: [], links: [] }
   }
 
-  // 创建层次结构
-  const root = hierarchy(rootData, d => d.children)
+  // 创建层次结构，支持 _children 折叠逻辑
+  const root = hierarchy(rootData, d => {
+    // 优先使用 children（展开状态），如果没有则使用 null（折叠状态）
+    return d.children || null
+  })
 
   // 计算树形布局
   const treeLayout = tree()

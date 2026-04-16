@@ -59,6 +59,7 @@ export function parseJsonToTree(data, options = {}) {
       id: nodeData[idKey] || generateId(),
       label,
       children,
+      _children: null, // 用于折叠功能
       ...nodeData
     }
   }

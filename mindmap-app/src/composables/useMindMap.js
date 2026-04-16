@@ -33,6 +33,10 @@ export function useMindMap() {
    */
   function initMindMap(data) {
     rootData.value = data
+    // 默认展开根节点
+    if (data && data.children && data.children.length > 0) {
+      expandedNodes.value.add(data.id)
+    }
     computeLayoutFunc()
   }
 
@@ -69,18 +73,19 @@ export function useMindMap() {
    * @param {string} nodeId - 节点 ID
    */
   function toggleNode(nodeId) {
-    const node = findNodeById(nodeId)
+    const node = findNodeInTree(rootData.value, nodeId)
     if (!node) return
 
     if (node.children && node.children.length > 0) {
       if (expandedNodes.value.has(nodeId)) {
-        // 折叠：移除子节点
+        // 折叠：将 children 移动到 _children
         node._children = node.children
         node.children = null
         expandedNodes.value.delete(nodeId)
       } else {
         // 展开：恢复子节点
         node.children = node._children
+        node._children = null
         expandedNodes.value.add(nodeId)
       }
       computeLayoutFunc()

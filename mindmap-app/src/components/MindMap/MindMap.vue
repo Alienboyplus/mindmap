@@ -16,7 +16,9 @@
       width: canvasSize.width + 'px',
       height: canvasSize.height + 'px',
       transform: `translate(${canvasSize.offsetX}px, ${canvasSize.offsetY}px)`
-    }">
+    }"
+    @click="handleContainerClick"
+    >
       <div
         v-for="node in nodes"
         :key="node.id"
@@ -29,8 +31,8 @@
           height: config.nodeHeight + 'px',
           borderColor: selectedNode?.id === node.id ? config.colors.nodeBorderSelected : config.colors.nodeBorder
         }"
-        @click="handleNodeClick(node)"
-        @contextmenu="handleNodeRightClick($event, node)"
+        @click.stop="handleNodeClick(node)"
+        @contextmenu.stop="handleNodeRightClick($event, node)"
       >
         <span class="node-label">{{ node.label }}</span>
         <span
@@ -58,7 +60,7 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue'
-import { useMindMap } from '../composables/useMindMap'
+import { useMindMap } from '../../composables/useMindMap'
 
 const props = defineProps({
   data: {
@@ -100,10 +102,11 @@ watch(() => props.data, (newData) => {
   }
 }, { immediate: true, deep: true })
 
-// 检查是否有子节点
+// 检查是否有子节点（包括已折叠的）
 function hasChildren(node) {
   const treeNode = findNodeInTree(node.id)
-  return treeNode?.children && treeNode.children.length > 0
+  return (treeNode?.children && treeNode.children.length > 0) ||
+         (treeNode?._children && treeNode._children.length > 0)
 }
 
 // 在树中查找节点
@@ -127,6 +130,11 @@ function findNodeInTree(targetId) {
 function handleNodeClick(node) {
   selectedNode.value = node
   emit('node-select', node)
+}
+
+// 容器点击 - 关闭右键菜单
+function handleContainerClick() {
+  closeContextMenu()
 }
 
 // 节点右键
